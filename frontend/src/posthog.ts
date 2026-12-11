@@ -28,11 +28,10 @@ if (!posthogKey || !posthogHost) {
   posthog.init(posthogKey, {
     api_host: posthogHost,
     defaults: '2026-08-30',
-    capture_exceptions: {
-      capture_unhandled_errors: true,
-      capture_unhandled_rejections: true,
-      capture_console_errors: false,
-    },
+    opt_out_capturing_by_default: true,
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
     logs: {
       serviceName: 'lsf-record-yourself-web',
       environment: process.env.NODE_ENV,
