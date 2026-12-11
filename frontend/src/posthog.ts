@@ -28,7 +28,7 @@ if (!posthogKey || !posthogHost) {
   posthog.init(posthogKey, {
     api_host: posthogHost,
     defaults: '2026-08-30',
-    opt_out_capturing_by_default: true,
+    opt_out_capturing_by_default: false,
     autocapture: false,
     capture_pageview: false,
     capture_pageleave: false,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import posthog from "../posthog";
 import "./Modal.css";
 
 interface Props {
@@ -9,6 +10,26 @@ interface Props {
 export default function ConsentModal({ onAccept, onDecline }: Props) {
   const [hasReadAndAgreed, setHasReadAndAgreed] = useState(false);
   const [showConditions, setShowConditions] = useState(false);
+
+  function handleAccept() {
+    posthog?.capture("consent_accepted");
+    onAccept();
+  }
+
+  function handleDecline() {
+    posthog?.capture("consent_declined");
+    onDecline();
+  }
+
+  function handleConditionsOpen() {
+    posthog?.capture("consent_conditions_opened");
+    setShowConditions(true);
+  }
+
+  function handleConsentCheckboxChange(checked: boolean) {
+    posthog?.capture("consent_checkbox_changed", { checked });
+    setHasReadAndAgreed(checked);
+  }
 
   return (
     <div className="modal-overlay">
@@ -155,9 +176,14 @@ export default function ConsentModal({ onAccept, onDecline }: Props) {
         <section className="consent-section" aria-labelledby="analytics">
           <h3 id="analytics">Mesure d'audience</h3>
           <p>
-            Le code prévoit PostHog pour des événements d'usage. La collecte
-            analytique est désactivée par défaut dans cette version et le
-            consentement à la contribution ne l'active pas.
+            PostHog mesure les actions dans l'application dès l'affichage de
+            ce choix, que vous participiez ou non. Sont notamment enregistrés
+            l'ouverture des conditions, les changements de la case et le choix
+            « Je participe » ou « Je ne participe pas », ainsi que les actions
+            de contribution (démarrage, fin ou suppression d'un enregistrement,
+            envoi d'une vidéo, changement de mot et confirmation du pseudo).
+            La vidéo et la valeur de votre pseudo ne sont pas envoyées à PostHog 
+            par ces événements.
           </p>
         </section>
 
@@ -183,7 +209,7 @@ export default function ConsentModal({ onAccept, onDecline }: Props) {
             générales de contribution, consultables{" "}
             <button
               className="consent-link"
-              onClick={() => setShowConditions(true)}
+              onClick={handleConditionsOpen}
               aria-haspopup="dialog"
               aria-controls="consent-terms-dialog"
             >
@@ -196,21 +222,21 @@ export default function ConsentModal({ onAccept, onDecline }: Props) {
               <input
                 type="checkbox"
                 checked={hasReadAndAgreed}
-                onChange={(event) => setHasReadAndAgreed(event.target.checked)}
+                onChange={(event) =>
+                  handleConsentCheckboxChange(event.target.checked)
+                }
               />
-              <span>
-                J'ai lu et j'accepte les conditions générales de contribution
-              </span>
+              <span>J'ai lu et j'accepte les conditions générales de contribution</span>
             </label>
             <div className="consent-prompt-buttons">
               <button
                 className="btn btn-primary"
-                onClick={onAccept}
+                onClick={handleAccept}
                 disabled={!hasReadAndAgreed}
               >
                 Je participe
               </button>
-              <button className="btn btn-secondary" onClick={onDecline}>
+              <button className="btn btn-secondary" onClick={handleDecline}>
                 Je ne participe pas
               </button>
             </div>
